@@ -1,0 +1,7 @@
+[theme]
+base = "dark"
+primaryColor = "#6366F1"           # Indigo accent for buttons & sliders
+backgroundColor = "#0F172A"        # Deep slate navy background
+secondaryBackgroundColor = "#1E293B" # Slightly lighter card/sidebar surface
+textColor = "#F8FAFC"              # Crisp off-white text
+font = "sans serif"

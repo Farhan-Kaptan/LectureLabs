@@ -1,9 +1,11 @@
-MODEL = "gemini-3.8-flash"
+# "object" = Python dict {}  -> ALWAYS needs "properties": {...} and "required": [...]
+# "array"  = Python list []  -> ALWAYS needs "items": {...}
+
+
+MODEL = "gemini-3.5-flash-lite"
 LANGUAGES = ["English", "Hindi", "Hinglish"]
 LEVELS = ["Beginner", "Intermediate", "Advanced"]
 
-# "object" = Python dict {}  -> ALWAYS needs "properties": {...} and "required": [...]
-# "array"  = Python list []  -> ALWAYS needs "items": {...}
 NOTES_SCHEMA = {
     "type": "object",
     "properties":{
@@ -47,3 +49,26 @@ NOTES_PROMPT = """
 • Write for a {level} audience in {language}
 • Include only what is in the video
 """
+
+FLASHCARD_SCHEMA = {
+    "type": "object",
+    "properties":{
+        "cards": {
+            "type": "array",
+            "items":{
+                "type": "object",
+                "properties": {
+                    "front": {"type": "string"},
+                    "back": {"type": "string"}
+                },
+                "required": ["front", "back"]
+            }
+        }
+    },
+    "required": ["cards"]
+}
+
+FLASHCARD_PROMPT = '''
+{count} flashcards in {language}, made from {notes}. The front
+is a short question, the back a 1-2 line answer
+'''

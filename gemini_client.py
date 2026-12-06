@@ -2,7 +2,7 @@ from dotenv import load_dotenv
 import os
 from google import genai
 import time, json
-from config import MODEL, NOTES_PROMPT, NOTES_SCHEMA
+import config
 
 # ----------------------------- get_client() ----------------------------
 def get_client():
@@ -23,12 +23,12 @@ def call_gemini(client, contents, log, step, schema = None):
 
     if schema is None:
         interaction = client.interactions.create(
-            model = MODEL,
+            model = config.MODEL,
             input = contents
         )
     else:
         interaction = client.interactions.create(
-            model = MODEL,
+            model = config.MODEL,
             input = contents,
             response_format={
                 "type": "text",
@@ -53,6 +53,13 @@ def call_gemini(client, contents, log, step, schema = None):
 
 # ----------------------------- extract_notes() ----------------------------
 def extract_notes(client, youtube_link, level, language, log):
-    prompt = NOTES_PROMPT.format(level = level, language = language)
+    prompt = config.NOTES_PROMPT.format(level = level, language = language)
     input_list = [video_part(youtube_link), {"type": "text", "text": prompt}]
-    return call_gemini(client, input_list, log, "notes", NOTES_SCHEMA)
+    return call_gemini(client, input_list, log, "notes", config.NOTES_SCHEMA)
+
+# ----------------------------- make_flashcards() --------------------------
+def make_flashcards(client, notes, count, language, log):
+    notes = json.dumps(notes)
+    prompt = config.FLASHCARD_PROMPT.format(count = count, language = language, notes = notes)
+    result = call_gemini(client, notes,log, "flashcards", config.FLASHCARD_SCHEMA)
+    return result["cards"]
