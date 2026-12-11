@@ -3,6 +3,7 @@ import os
 from google import genai
 import time, json
 import config
+import copy
 
 # ----------------------------- get_client() ----------------------------
 def get_client():
@@ -59,7 +60,18 @@ def extract_notes(client, youtube_link, level, language, log):
 
 # ----------------------------- make_flashcards() --------------------------
 def make_flashcards(client, notes, count, language, log):
-    notes = json.dumps(notes)
-    prompt = config.FLASHCARD_PROMPT.format(count = count, language = language, notes = notes)
-    result = call_gemini(client, notes,log, "flashcards", config.FLASHCARD_SCHEMA)
+    prompt = config.FLASHCARD_PROMPT.format(count = count, language = language, notes = json.dumps(notes))
+    schema = copy.deepcopy(config.FLASHCARD_SCHEMA)
+    schema["properties"]["cards"]["minItems"] = count
+    schema["properties"]["cards"]["maxItems"] = count
+    result = call_gemini(client, prompt,log, "flashcards", schema)
     return result["cards"]
+
+# ----------------------------- make_quiz() --------------------------
+def make_quiz(client, notes, count, language, log):
+    prompt = config.QUIZ_PROMPT.format(count = count, language = language, notes = json.dumps(notes))
+    schema = copy.deepcopy(config.QUIZ_SCHEMA)
+    schema["properties"]["questions"]["minItems"] = count
+    schema["properties"]["questions"]["maxItems"] = count
+    result = call_gemini(client, prompt, log, "quiz", schema)
+    return result["questions"]

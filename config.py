@@ -69,6 +69,44 @@ FLASHCARD_SCHEMA = {
 }
 
 FLASHCARD_PROMPT = '''
-{count} flashcards in {language}, made from {notes}. The front
-is a short question, the back a 1-2 line answer
+Generate exactly {count} flashcards in {language} from the lecture notes below.
+Each card must have a short question on "front" and a 1-2 line answer on "back".
+Cover definitions, key terms, comparisons, and examples from the notes so that you produce all {count} cards.
+
+Notes:
+{notes}
 '''
+
+QUIZ_SCHEMA = {
+    "type": "object",
+    "properties":{
+        "questions":{
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties":{
+                    "question": {"type": "string"},
+                    "options": {
+                        "type": "array",
+                        "items": {"type": "string"}
+                    },
+                    "correct_index":{"type": "integer"},
+                    "explanation": {"type": "string"}
+                }
+            }
+        }
+    },
+    "required": ["questions"]
+}
+
+QUIZ_PROMPT = """
+Generate {count} multiple-choice quiz questions in {language} from the lecture notes below.
+• Each question must have 4 options, with only one clear correct answer
+• Set "correct_index" to the 0-based index (0, 1, 2, or 3) of the right option
+• Write a short 1-2 line "explanation" stating why that option is correct
+• Cover different concepts, terms, and examples from the notes
+• Do not generate fewer or more than {count} questions
+
+Notes:
+{notes}
+"""
